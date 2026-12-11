@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EmployeesForm — Super Admin Dashboard</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/theme.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a href="/admin.html" class="brand">
+          <span class="brand-mark" aria-hidden="true">EF</span>
+          <span class="brand-text">
+            <span>EmployeesForm</span>
+            <span class="brand-sub">Super Admin Console</span>
+          </span>
+        </a>
+        <nav class="nav-actions" aria-label="Admin navigation">
+          <a href="/signup.html" class="nav-link">Sign Up Form</a>
+          <a href="/admin.html" class="nav-link active">Dashboard</a>
+          <button type="button" id="theme-toggle" class="theme-btn" aria-pressed="false">
+            <span data-theme-icon aria-hidden="true">🌙</span>
+            <span data-theme-label>Dark</span>
+          </button>
+          <button type="button" id="admin-change-pw-btn" class="btn-secondary btn-sm">
+            Change Password
+          </button>
+          <button type="button" id="logout-btn" class="btn-secondary btn-sm">Logout</button>
+        </nav>
+      </header>
+
+      <div class="page-header">
+        <span class="badge-admin">Role: super_admin</span>
+        <h1>Super Admin Dashboard</h1>
+        <p id="admin-welcome" class="subtitle">Loading executive overview...</p>
+      </div>
+
+      <nav class="portal-tabs" aria-label="Admin Operations" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="employees">Employee Submissions</button>
+        <button type="button" class="tab-btn" data-tab="leaves">Leave Approvals</button>
+        <button type="button" class="tab-btn" data-tab="attendance">Attendance</button>
+        <button type="button" class="tab-btn" data-tab="payroll">Payroll</button>
+        <button type="button" class="tab-btn" data-tab="expenses">Travel &amp; Expense</button>
+        <button type="button" class="tab-btn" data-tab="performance">Performance &amp; LMS</button>
+        <button type="button" class="tab-btn" data-tab="org">Engagement &amp; Org Chart</button>
+        <button type="button" class="tab-btn" data-tab="tickets">Service Desk &amp; Logins</button>
+      </nav>
+
+      <!-- Tab 1: Employee Submissions (Existing CRUD & Export) -->
+      <div class="tab-panel" data-panel="employees">
+        <section class="kpi-grid" aria-label="Submission summary">
+          <article class="kpi-card">
+            <p class="kpi-label">Total Submissions</p>
+            <p id="kpi-total" class="kpi-value">0</p>
+          </article>
+          <article class="kpi-card">
+            <p class="kpi-label">Filtered Results</p>
+            <p id="kpi-filtered" class="kpi-value">0</p>
+          </article>
+          <article class="kpi-card">
+            <p class="kpi-label">Submitted Today</p>
+            <p id="kpi-today" class="kpi-value">0</p>
+          </article>
+          <article class="kpi-card">
+            <p class="kpi-label">Unique Domains</p>
+            <p id="kpi-domains" class="kpi-value">0</p>
+          </article>
+        </section>
+
+        <main class="card" aria-labelledby="table-heading">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <input
+                id="search"
+                type="search"
+                placeholder="Search ID, name, email, phone, address..."
+                aria-label="Search employee submissions"
+              />
+              <select id="gender-filter" aria-label="Filter by gender">
+                <option value="">All Genders</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Non-binary">Non-binary</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+              <select id="sort-by" aria-label="Sort submissions">
+                <option value="serialAsc">Serial Order (1 &rarr; N)</option>
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="name">Name (A–Z)</option>
+              </select>
+            </div>
+            <div class="actions">
+              <button type="button" id="add-btn" class="btn-primary btn-sm">+ Add Employee</button>
+              <a href="/api/employees/export" id="export-btn" class="btn btn-secondary btn-sm">
+                Export CSV
+              </a>
+            </div>
+          </div>
+
+          <h2 id="table-heading" style="margin-bottom: 0.75rem">Employee Submissions</h2>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Employee ID</th>
+                  <th>Name</th>
+                  <th>Work Email</th>
+                  <th>Phone</th>
+                  <th>Gender</th>
+                  <th>Submitted</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="employee-tbody"></tbody>
+            </table>
+          </div>
+          <div id="empty-state" class="empty-state" hidden></div>
+        </main>
+      </div>
+
+      <!-- Tab 2: Leave Approvals -->
+      <section class="tab-panel card" data-panel="leaves" hidden>
+        <h2 style="margin-bottom: 0.75rem">Leave Approvals</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Type</th>
+                <th>Dates (Days)</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-leave-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab 3: Attendance -->
+      <section class="tab-panel card" data-panel="attendance" hidden>
+        <h2 style="margin-bottom: 0.75rem">Organization Attendance Logs</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Date</th>
+                <th>Mode</th>
+                <th>Clock In</th>
+                <th>Clock Out</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="admin-att-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab 4: Payroll -->
+      <section class="tab-panel" data-panel="payroll" hidden>
+        <div class="split-grid">
+          <div class="card">
+            <h2 style="margin-bottom: 1rem">Issue Payslip</h2>
+            <form id="admin-payroll-form" novalidate>
+              <div class="field">
+                <label for="pay-emp">Employee <span aria-hidden="true">*</span></label>
+                <select id="pay-emp" name="employeeId" required></select>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="pay-period">Pay Period (YYYY-MM) <span aria-hidden="true">*</span></label>
+                  <input id="pay-period" name="payPeriod" type="text" required value="2026-12" />
+                </div>
+                <div class="field">
+                  <label for="pay-status">Status</label>
+                  <select id="pay-status" name="status">
+                    <option value="processed">Processed</option>
+                    <option value="paid">Paid</option>
+                    <option value="draft">Draft</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="pay-base">Base Salary <span aria-hidden="true">*</span></label>
+                  <input id="pay-base" name="baseSalary" type="text" inputmode="decimal" required placeholder="5000" />
+                </div>
+                <div class="field">
+                  <label for="pay-allow">Allowances</label>
+                  <input id="pay-allow" name="allowances" type="text" inputmode="decimal" value="500" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="pay-deduct">Deductions</label>
+                <input id="pay-deduct" name="deductions" type="text" inputmode="decimal" value="350" />
+              </div>
+              <div id="admin-payroll-status" class="status" role="status"></div>
+              <button type="submit" class="btn-primary">Create Payslip</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2 style="margin-bottom: 0.75rem">Issued Payslips</h2>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Employee</th>
+                    <th>Period</th>
+                    <th>Net Pay</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-payroll-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 5: Travel & Expense -->
+      <section class="tab-panel card" data-panel="expenses" hidden>
+        <h2 style="margin-bottom: 0.75rem">Travel &amp; Expense Approvals</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Claim</th>
+                <th>Category</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-expense-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab 6: Performance & LMS -->
+      <section class="tab-panel" data-panel="performance" hidden>
+        <div class="split-grid">
+          <div class="card">
+            <h2 style="margin-bottom: 0.75rem">Performance Goals &amp; Appraisals</h2>
+            <div id="admin-perf-list" class="feed-list"></div>
+          </div>
+          <div class="card">
+            <h2 style="margin-bottom: 0.75rem">LMS Course Enrollments</h2>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Employee</th>
+                    <th>Course</th>
+                    <th>Progress</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-lms-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 7: Engagement & Org Chart -->
+      <section class="tab-panel" data-panel="org" hidden>
+        <div class="split-grid">
+          <div class="card">
+            <h2 style="margin-bottom: 1rem">Assign Department, Title &amp; Manager</h2>
+            <form id="admin-org-form" novalidate>
+              <div class="field">
+                <label for="org-emp">Employee <span aria-hidden="true">*</span></label>
+                <select id="org-emp" name="employeeId" required></select>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="org-dept">Department</label>
+                  <input id="org-dept" name="department" type="text" placeholder="Engineering" />
+                </div>
+                <div class="field">
+                  <label for="org-title">Job Title</label>
+                  <input id="org-title" name="jobTitle" type="text" placeholder="Senior Engineer" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="org-manager">Reporting Manager</label>
+                <select id="org-manager" name="managerId">
+                  <option value="">Top-Level / None</option>
+                </select>
+              </div>
+              <div id="admin-org-status" class="status" role="status"></div>
+              <button type="submit" class="btn-primary">Update Org Assignment</button>
+            </form>
+
+            <hr style="margin: 1.5rem 0; border: none; border-top: 1px solid var(--border)" />
+
+            <h2 style="margin-bottom: 1rem">Post Company Announcement</h2>
+            <form id="admin-announce-form" novalidate>
+              <div class="field">
+                <label for="ann-title">Announcement Title <span aria-hidden="true">*</span></label>
+                <input id="ann-title" name="title" type="text" required placeholder="Q4 Town Hall Schedule" />
+              </div>
+              <div class="field">
+                <label for="ann-msg">Message <span aria-hidden="true">*</span></label>
+                <textarea id="ann-msg" name="message" rows="2" required placeholder="Share company updates..."></textarea>
+              </div>
+              <div id="admin-ann-status" class="status" role="status"></div>
+              <button type="submit" class="btn-primary">Publish Announcement</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 style="margin-bottom: 0.75rem">Organization Directory</h2>
+            <div id="admin-org-list" class="feed-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 8: Service Desk & Login Audit -->
+      <section class="tab-panel" data-panel="tickets" hidden>
+        <div class="split-grid">
+          <div class="card">
+            <h2 style="margin-bottom: 0.75rem">Service Desk Tickets</h2>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Ticket</th>
+                    <th>Employee</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-ticket-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 style="margin-bottom: 0.75rem">Recent Login Audit (MongoDB)</h2>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Identifier</th>
+                    <th>Portal</th>
+                    <th>Status</th>
+                    <th>Time</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-login-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- View Modal -->
+    <div id="view-modal" class="modal-backdrop" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="view-modal-title">
+        <div class="modal-header">
+          <h2 id="view-modal-title">Employee Submission Details</h2>
+          <button type="button" class="btn-secondary btn-sm" data-close-modal="view-modal">
+            Close
+          </button>
+        </div>
+        <div id="view-modal-body" class="profile-grid"></div>
+      </div>
+    </div>
+
+    <!-- Create / Edit Modal -->
+    <div id="edit-modal" class="modal-backdrop" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+        <div class="modal-header">
+          <h2 id="edit-modal-title">Edit Employee</h2>
+          <button type="button" class="btn-secondary btn-sm" data-close-modal="edit-modal">
+            Cancel
+          </button>
+        </div>
+        <form id="edit-form" novalidate>
+          <div class="field-row">
+            <div class="field">
+              <label for="edit-employeeId">Employee ID (System Serial)</label>
+              <input id="edit-employeeId" name="employeeId" type="text" readonly />
+              <p class="field-hint">Generated automatically in serial order.</p>
+            </div>
+            <div class="field">
+              <label for="edit-name">Full Name <span aria-hidden="true">*</span></label>
+              <input id="edit-name" name="name" type="text" required />
+              <p class="field-error" data-error-for="name"></p>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="edit-email">Work Email <span aria-hidden="true">*</span></label>
+              <input id="edit-email" name="email" type="email" required />
+              <p class="field-error" data-error-for="email"></p>
+            </div>
+            <div class="field">
+              <label for="edit-phone">Phone Number <span aria-hidden="true">*</span></label>
+              <input id="edit-phone" name="phone" type="tel" required />
+              <p class="field-error" data-error-for="phone"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="edit-gender">Gender <span aria-hidden="true">*</span></label>
+            <select id="edit-gender" name="gender" required>
+              <option value="">Select gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Non-binary">Non-binary</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+            <p class="field-error" data-error-for="gender"></p>
+          </div>
+
+          <div class="field">
+            <label for="edit-address">Residential Address <span aria-hidden="true">*</span></label>
+            <textarea id="edit-address" name="address" rows="3" required></textarea>
+            <p class="field-error" data-error-for="address"></p>
+          </div>
+
+          <div id="edit-status" class="status" role="status" aria-live="polite"></div>
+
+          <div class="actions">
+            <button type="submit" id="edit-save-btn" class="btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="modal-backdrop" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+        <div class="modal-header">
+          <h2 id="delete-modal-title">Confirm Deletion</h2>
+          <button type="button" class="btn-secondary btn-sm" data-close-modal="delete-modal">
+            Cancel
+          </button>
+        </div>
+        <p id="delete-modal-message" class="subtitle" style="margin-bottom: 1.25rem"></p>
+        <div class="actions">
+          <button type="button" id="confirm-delete-btn" class="btn-danger">Delete Submission</button>
+          <button type="button" class="btn-secondary" data-close-modal="delete-modal">
+            Keep Record
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Change Password Modal -->
+    <div id="change-pw-modal" class="modal-backdrop" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="admin-pw-modal-title">
+        <div class="modal-header">
+          <h2 id="admin-pw-modal-title">Change Admin Password</h2>
+          <button type="button" class="btn-secondary btn-sm" data-close-modal="change-pw-modal">
+            Cancel
+          </button>
+        </div>
+        <form id="admin-change-pw-form" novalidate>
+          <div class="field">
+            <label for="admin-currentPassword">Current Password <span aria-hidden="true">*</span></label>
+            <input
+              id="admin-currentPassword"
+              name="currentPassword"
+              type="password"
+              required
+              autocomplete="current-password"
+            />
+            <p class="field-error" data-error-for="currentPassword"></p>
+          </div>
+          <div class="field">
+            <label for="admin-newPassword">New Password <span aria-hidden="true">*</span></label>
+            <input
+              id="admin-newPassword"
+              name="password"
+              type="password"
+              required
+              placeholder="Minimum 8 characters"
+              autocomplete="new-password"
+            />
+            <p class="field-error" data-error-for="password"></p>
+          </div>
+          <div class="field">
+            <label for="admin-confirmPassword">Confirm New Password <span aria-hidden="true">*</span></label>
+            <input
+              id="admin-confirmPassword"
+              name="confirmPassword"
+              type="password"
+              required
+              autocomplete="new-password"
+            />
+            <p class="field-error" data-error-for="confirmPassword"></p>
+          </div>
+          <div id="admin-pw-status" class="status" role="status" aria-live="polite"></div>
+          <div class="actions">
+            <button type="submit" id="admin-pw-save-btn" class="btn-primary">
+              Update Password
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script type="module" src="/admin.js"></script>
+  </body>
+</html>

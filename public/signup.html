@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EmployeesForm — Employee Sign Up</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/theme.js"></script>
+  </head>
+  <body>
+    <div class="app-shell narrow">
+      <header class="topbar">
+        <a href="/" class="brand">
+          <span class="brand-mark" aria-hidden="true">EF</span>
+          <span class="brand-text">
+            <span>EmployeesForm</span>
+            <span class="brand-sub">People Operations</span>
+          </span>
+        </a>
+        <nav class="nav-actions" aria-label="Main navigation">
+          <a href="/" class="nav-link">Sign In</a>
+          <a href="/signup.html" class="nav-link active">Sign Up</a>
+          <button type="button" id="theme-toggle" class="theme-btn" aria-pressed="false">
+            <span data-theme-icon aria-hidden="true">🌙</span>
+            <span data-theme-label>Dark</span>
+          </button>
+        </nav>
+      </header>
+
+      <div class="page-header">
+        <p class="eyebrow">Onboarding &amp; Registration</p>
+        <h1>Employee Sign Up</h1>
+        <p class="subtitle">
+          Complete your details below to register. Your unique Employee ID is generated in serial order.
+        </p>
+      </div>
+
+      <main>
+        <section class="card" aria-labelledby="form-heading">
+          <h2 id="form-heading" style="margin-bottom: 1.1rem">Registration Details</h2>
+
+          <form id="employee-form" novalidate>
+            <div class="form-section">
+              <div class="section-header">
+                <span class="section-step">1</span>
+                <div>
+                  <h2>Identity &amp; Work Contact</h2>
+                  <p class="section-desc">System-assigned Employee ID and primary contact channels.</p>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="employeeId">Employee ID (Auto-Generated Serial)</label>
+                  <input
+                    id="employeeId"
+                    name="employeeId"
+                    type="text"
+                    readonly
+                    value="Assigned automatically"
+                    aria-describedby="hint-employeeId"
+                  />
+                  <p id="hint-employeeId" class="field-hint">
+                    Assigned automatically in serial order on submit.
+                  </p>
+                </div>
+
+                <div class="field">
+                  <label for="name">Full Name <span aria-hidden="true">*</span></label>
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    required
+                    placeholder="Jane Doe"
+                    autocomplete="name"
+                    aria-describedby="error-name"
+                  />
+                  <p id="error-name" class="field-error" data-error-for="name"></p>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="email">Work Email <span aria-hidden="true">*</span></label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    required
+                    placeholder="jane.doe@company.com"
+                    autocomplete="email"
+                    aria-describedby="error-email"
+                  />
+                  <p id="error-email" class="field-error" data-error-for="email"></p>
+                </div>
+
+                <div class="field">
+                  <label for="phone">Phone Number <span aria-hidden="true">*</span></label>
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    required
+                    placeholder="+1 555 234 5678"
+                    autocomplete="tel"
+                    aria-describedby="error-phone"
+                  />
+                  <p id="error-phone" class="field-error" data-error-for="phone"></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="section-header">
+                <span class="section-step">2</span>
+                <div>
+                  <h2>Demographics &amp; Residential Address</h2>
+                  <p class="section-desc">Required HR records and mailing address information.</p>
+                </div>
+              </div>
+
+              <div class="field">
+                <fieldset id="gender-group" class="radio-fieldset" aria-describedby="error-gender">
+                  <legend>Gender <span aria-hidden="true">*</span></legend>
+                  <div class="radio-grid">
+                    <label class="radio-option">
+                      <input type="radio" name="gender" value="Male" required />
+                      <span>Male</span>
+                    </label>
+                    <label class="radio-option">
+                      <input type="radio" name="gender" value="Female" />
+                      <span>Female</span>
+                    </label>
+                    <label class="radio-option">
+                      <input type="radio" name="gender" value="Non-binary" />
+                      <span>Non-binary</span>
+                    </label>
+                    <label class="radio-option">
+                      <input type="radio" name="gender" value="Prefer not to say" />
+                      <span>Prefer not to say</span>
+                    </label>
+                  </div>
+                </fieldset>
+                <p id="error-gender" class="field-error" data-error-for="gender"></p>
+              </div>
+
+              <div class="field">
+                <label for="address">Residential Address <span aria-hidden="true">*</span></label>
+                <textarea
+                  id="address"
+                  name="address"
+                  rows="3"
+                  required
+                  placeholder="123 Main Street, Apt 4B, City, State, ZIP"
+                  autocomplete="street-address"
+                  aria-describedby="error-address"
+                ></textarea>
+                <p id="error-address" class="field-error" data-error-for="address"></p>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="section-header">
+                <span class="section-step">3</span>
+                <div>
+                  <h2>Portal Account Security</h2>
+                  <p class="section-desc">Create a password so you can sign in to the Employee Portal.</p>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="password">Password <span aria-hidden="true">*</span></label>
+                  <div class="input-with-action">
+                    <input
+                      id="password"
+                      name="password"
+                      type="password"
+                      required
+                      placeholder="Minimum 8 characters"
+                      autocomplete="new-password"
+                      aria-describedby="error-password"
+                    />
+                    <button
+                      type="button"
+                      id="toggle-password"
+                      class="toggle-password-btn"
+                      aria-pressed="false"
+                      aria-label="Show password"
+                    >
+                      Show
+                    </button>
+                  </div>
+                  <p id="error-password" class="field-error" data-error-for="password"></p>
+                </div>
+
+                <div class="field">
+                  <label for="confirmPassword">Confirm Password <span aria-hidden="true">*</span></label>
+                  <input
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    type="password"
+                    required
+                    placeholder="Re-enter password"
+                    autocomplete="new-password"
+                    aria-describedby="error-confirmPassword"
+                  />
+                  <p id="error-confirmPassword" class="field-error" data-error-for="confirmPassword"></p>
+                </div>
+              </div>
+            </div>
+
+            <div id="form-status" class="status" role="status" aria-live="polite"></div>
+
+            <div class="actions">
+              <button type="submit" id="submit-btn" class="btn-primary">Create Account</button>
+              <button type="reset" class="btn-secondary">Reset Form</button>
+              <a href="/" class="btn btn-secondary" style="margin-left: auto">Back to Sign In</a>
+            </div>
+          </form>
+
+          <p class="notice-bar">
+            Submissions are encrypted in transit and accessible only to authorized
+            <strong>Super Admins</strong>. Employees cannot view or modify records after submission.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/signup.js"></script>
+  </body>
+</html>

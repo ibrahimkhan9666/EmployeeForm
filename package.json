@@ -1,0 +1,26 @@
+{
+  "name": "employeeform",
+  "version": "1.0.0",
+  "description": "Employee Form web application built with Node.js and Express",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test --test-concurrency=1",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "employee-form"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "express": "^5.1.0",
+    "prisma": "^6.19.3",
+    "resend": "^6.43.1"
+  }
+}

@@ -1,0 +1,182 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Employee {
+  id                  String               @id @default(auto()) @map("_id") @db.ObjectId
+  serialNumber        Int?
+  employeeId          String               @unique
+  name                String
+  email               String               @unique
+  phone               String
+  gender              String
+  address             String
+  department          String?
+  jobTitle            String?
+  managerId           String?              @db.ObjectId
+  role                String               @default("employee")
+  passwordHash        String?
+  lastLoginAt         DateTime?
+  createdAt           DateTime             @default(now())
+  resetTokens         PasswordResetToken[]
+  loginLogs           LoginHistory[]
+  leaveRequests       LeaveRequest[]
+  attendanceRecords   AttendanceRecord[]
+  payrollRecords      PayrollRecord[]
+  expenseClaims       ExpenseClaim[]
+  performanceReviews  PerformanceReview[]
+  learningEnrollments LearningEnrollment[]
+  authoredPosts       RecognitionPost[]    @relation("AuthoredRecognitions")
+  receivedPosts       RecognitionPost[]    @relation("ReceivedRecognitions")
+  supportTickets      SupportTicket[]
+}
+
+model SequenceCounter {
+  id        String @id @map("_id")
+  nextValue Int    @default(1)
+}
+
+model PasswordResetToken {
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  tokenHash  String    @unique
+  otpHash    String?
+  employeeId String    @db.ObjectId
+  employee   Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+}
+
+model LoginHistory {
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId     String?   @db.ObjectId
+  employee   Employee? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  identifier String
+  employeeId String?
+  email      String?
+  role       String
+  portal     String
+  status     String
+  reason     String?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+}
+
+model LeaveRequest {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  employeeId   String    @db.ObjectId
+  employee     Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveType    String
+  startDate    String
+  endDate      String
+  days         Int
+  reason       String
+  status       String    @default("pending")
+  reviewerNote String?
+  reviewedAt   DateTime?
+  createdAt    DateTime  @default(now())
+}
+
+model AttendanceRecord {
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  employeeId String    @db.ObjectId
+  employee   Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  date       String
+  checkIn    DateTime?
+  checkOut   DateTime?
+  status     String    @default("present")
+  notes      String?
+  createdAt  DateTime  @default(now())
+
+  @@unique([employeeId, date])
+}
+
+model PayrollRecord {
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  employeeId String    @db.ObjectId
+  employee   Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  payPeriod  String
+  baseSalary Float
+  allowances Float     @default(0)
+  deductions Float     @default(0)
+  netPay     Float
+  status     String    @default("processed")
+  paidAt     DateTime?
+  createdAt  DateTime  @default(now())
+}
+
+model ExpenseClaim {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  employeeId   String   @db.ObjectId
+  employee     Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  title        String
+  category     String
+  amount       Float
+  expenseDate  String
+  description  String
+  status       String   @default("pending")
+  reviewerNote String?
+  createdAt    DateTime @default(now())
+}
+
+model PerformanceReview {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  employeeId String   @db.ObjectId
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  cycle      String
+  goalTitle  String
+  progress   Int      @default(0)
+  rating     Int?
+  feedback   String?
+  status     String   @default("in_progress")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model LearningEnrollment {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  employeeId  String    @db.ObjectId
+  employee    Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  courseCode  String
+  courseTitle String
+  category    String
+  provider    String    @default("Internal Academy")
+  progress    Int       @default(0)
+  status      String    @default("enrolled")
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model RecognitionPost {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  authorId    String    @db.ObjectId
+  author      Employee  @relation("AuthoredRecognitions", fields: [authorId], references: [id], onDelete: Cascade)
+  recipientId String?   @db.ObjectId
+  recipient   Employee? @relation("ReceivedRecognitions", fields: [recipientId], references: [id], onDelete: SetNull)
+  kind        String    @default("kudos")
+  title       String
+  message     String
+  likes       Int       @default(0)
+  createdAt   DateTime  @default(now())
+}
+
+model SupportTicket {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  ticketNumber   String   @unique
+  employeeId     String   @db.ObjectId
+  employee       Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  category       String
+  priority       String   @default("medium")
+  subject        String
+  description    String
+  status         String   @default("open")
+  resolutionNote String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EmployeesForm — Employee Sign In</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/theme.js"></script>
+  </head>
+  <body>
+    <div class="app-shell narrow">
+      <header class="topbar">
+        <a href="/" class="brand">
+          <span class="brand-mark" aria-hidden="true">EF</span>
+          <span class="brand-text">
+            <span>EmployeesForm</span>
+            <span class="brand-sub">People Operations</span>
+          </span>
+        </a>
+        <nav class="nav-actions" aria-label="Main navigation">
+          <a href="/" class="nav-link active">Sign In</a>
+          <a href="/signup.html" class="nav-link">Sign Up</a>
+          <button type="button" id="theme-toggle" class="theme-btn" aria-pressed="false">
+            <span data-theme-icon aria-hidden="true">🌙</span>
+            <span data-theme-label>Dark</span>
+          </button>
+        </nav>
+      </header>
+
+      <main>
+        <section class="card auth-card" aria-labelledby="login-heading">
+          <span class="badge-employee">Employee Portal</span>
+          <h1 id="login-heading">Employee Sign In</h1>
+          <p class="subtitle">
+            Sign in with your Work Email or Employee ID and password.
+          </p>
+
+          <form id="employee-login-form" novalidate style="margin-top: 1.25rem">
+            <div class="field">
+              <label for="identifier">Work Email or Employee ID <span aria-hidden="true">*</span></label>
+              <input
+                id="identifier"
+                name="identifier"
+                type="text"
+                required
+                placeholder="you@company.com or EMP-0001"
+                autocomplete="username"
+                aria-describedby="error-identifier"
+              />
+              <p id="error-identifier" class="field-error" data-error-for="identifier"></p>
+            </div>
+
+            <div class="field">
+              <label for="password">Password <span aria-hidden="true">*</span></label>
+              <div class="input-with-action">
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  required
+                  placeholder="Enter your password"
+                  autocomplete="current-password"
+                  aria-describedby="error-password"
+                />
+                <button
+                  type="button"
+                  id="toggle-password"
+                  class="toggle-password-btn"
+                  aria-pressed="false"
+                  aria-label="Show password"
+                >
+                  Show
+                </button>
+              </div>
+              <p id="error-password" class="field-error" data-error-for="password"></p>
+            </div>
+
+            <div id="login-status" class="status" role="status" aria-live="polite"></div>
+
+            <div class="actions">
+              <button type="submit" id="login-btn" class="btn-primary" style="width: 100%">
+                Sign In
+              </button>
+            </div>
+          </form>
+
+          <div class="helper-links">
+            <a href="/forgot-password.html?portal=employee" class="text-link">Forgot password?</a>
+            <a href="/signup.html" class="text-link">New Employee? Sign Up &rarr;</a>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Discreet corner trigger for hidden Admin Console login -->
+    <button
+      type="button"
+      id="corner-admin-btn"
+      class="corner-admin-trigger"
+      aria-haspopup="dialog"
+      aria-controls="admin-console-modal"
+      title="Admin Console"
+    >
+      <span aria-hidden="true">🔒</span>
+      <span>Admin</span>
+    </button>
+
+    <!-- Hidden Admin Console Login Modal -->
+    <div id="admin-console-modal" class="modal-backdrop" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="admin-modal-heading">
+        <div class="modal-header">
+          <div>
+            <span class="badge-admin" style="margin-bottom: 0.35rem">Super Admin Only</span>
+            <h2 id="admin-modal-heading">Admin Console</h2>
+          </div>
+          <button
+            type="button"
+            id="close-admin-modal"
+            class="btn-secondary btn-sm"
+            aria-label="Close Admin Console"
+          >
+            Close
+          </button>
+        </div>
+        <p class="subtitle" style="margin-bottom: 1rem">
+          Sign in with your administrator work email and password.
+        </p>
+
+        <form id="admin-modal-form" novalidate>
+          <div class="field">
+            <label for="admin-email">Work Email <span aria-hidden="true">*</span></label>
+            <input
+              id="admin-email"
+              name="email"
+              type="email"
+              required
+              placeholder="admin@simpleinvoicing.in"
+              autocomplete="username"
+              aria-describedby="error-admin-email"
+            />
+            <p id="error-admin-email" class="field-error" data-error-for="email"></p>
+          </div>
+
+          <div class="field">
+            <label for="admin-password">Password <span aria-hidden="true">*</span></label>
+            <div class="input-with-action">
+              <input
+                id="admin-password"
+                name="password"
+                type="password"
+                required
+                placeholder="Enter admin password"
+                autocomplete="current-password"
+                aria-describedby="error-admin-password"
+              />
+              <button
+                type="button"
+                id="toggle-admin-password"
+                class="toggle-password-btn"
+                aria-pressed="false"
+                aria-label="Show password"
+              >
+                Show
+              </button>
+            </div>
+            <p id="error-admin-password" class="field-error" data-error-for="password"></p>
+          </div>
+
+          <div id="admin-modal-status" class="status" role="status" aria-live="polite"></div>
+
+          <div class="actions">
+            <button type="submit" id="admin-modal-submit" class="btn-primary" style="width: 100%">
+              Sign In to Admin Console
+            </button>
+          </div>
+        </form>
+
+        <div class="helper-links">
+          <a href="/forgot-password.html?portal=admin" class="text-link">Forgot admin password?</a>
+          <a href="/admin-login.html" class="text-link">Full screen &rarr;</a>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/login.js"></script>
+  </body>
+</html>

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EmployeesForm — Employee HR Portal</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/theme.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a href="/employee.html" class="brand">
+          <span class="brand-mark" aria-hidden="true">EF</span>
+          <span class="brand-text">
+            <span>EmployeesForm</span>
+            <span class="brand-sub">Employee HR Portal</span>
+          </span>
+        </a>
+        <nav class="nav-actions" aria-label="Employee navigation">
+          <a href="/employee.html" class="nav-link active">HR Portal</a>
+          <button type="button" id="theme-toggle" class="theme-btn" aria-pressed="false">
+            <span data-theme-icon aria-hidden="true">🌙</span>
+            <span data-theme-label>Dark</span>
+          </button>
+          <button type="button" id="logout-btn" class="btn-secondary btn-sm">Logout</button>
+        </nav>
+      </header>
+
+      <div class="page-header">
+        <span class="badge-employee">Employee Self-Service</span>
+        <h1 id="portal-heading">Welcome</h1>
+        <p id="employee-subtitle" class="subtitle">Loading your HR workspace...</p>
+      </div>
+
+      <nav class="portal-tabs" aria-label="HR Portal Modules" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="profile">Profile &amp; Security</button>
+        <button type="button" class="tab-btn" data-tab="leave">Leave</button>
+        <button type="button" class="tab-btn" data-tab="attendance">Attendance</button>
+        <button type="button" class="tab-btn" data-tab="payroll">Payroll</button>
+        <button type="button" class="tab-btn" data-tab="expenses">Travel &amp; Expense</button>
+        <button type="button" class="tab-btn" data-tab="performance">Performance</button>
+        <button type="button" class="tab-btn" data-tab="learning">Learning (LMS)</button>
+        <button type="button" class="tab-btn" data-tab="engagement">Engagement</button>
+        <button type="button" class="tab-btn" data-tab="directory">Directory &amp; Org Chart</button>
+        <button type="button" class="tab-btn" data-tab="tickets">Service Desk</button>
+      </nav>
+
+      <!-- 0. Profile & Security -->
+      <section class="tab-panel" data-panel="profile">
+        <div class="split-grid">
+          <div class="card">
+            <h2 style="margin-bottom: 0.75rem">My Profile (Read-Only)</h2>
+            <div id="profile-grid" class="profile-grid"></div>
+            <p class="notice-bar">
+              Core HR records are read-only after submission. Raise a Service Desk ticket or contact
+              a Super Admin for profile updates.
+            </p>
+          </div>
+
+          <div class="card">
+            <h2>Change Password</h2>
+            <p class="subtitle" style="margin-bottom: 1rem">Update your portal password anytime.</p>
+            <form id="change-password-form" novalidate>
+              <div class="field">
+                <label for="currentPassword">Current Password <span aria-hidden="true">*</span></label>
+                <input id="currentPassword" name="currentPassword" type="password" required />
+                <p class="field-error" data-error-for="currentPassword"></p>
+              </div>
+              <div class="field">
+                <label for="new-password">New Password <span aria-hidden="true">*</span></label>
+                <div class="input-with-action">
+                  <input id="new-password" name="password" type="password" required placeholder="Minimum 8 characters" />
+                  <button type="button" id="toggle-new-password" class="toggle-password-btn">Show</button>
+                </div>
+                <p class="field-error" data-error-for="password"></p>
+              </div>
+              <div class="field">
+                <label for="confirmPassword">Confirm New Password <span aria-hidden="true">*</span></label>
+                <input id="confirmPassword" name="confirmPassword" type="password" required />
+                <p class="field-error" data-error-for="confirmPassword"></p>
+              </div>
+              <div id="change-pw-status" class="status" role="status" aria-live="polite"></div>
+              <button type="submit" id="change-pw-btn" class="btn-primary">Update Password</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1. Leave Management -->
+      <section class="tab-panel" data-panel="leave" hidden>
+        <div id="leave-balances" class="kpi-grid"></div>
+        <div class="split-grid">
+          <div class="card">
+            <h2 style="margin-bottom: 1rem">Apply for Leave</h2>
+            <form id="leave-form" novalidate>
+              <div class="field">
+                <label for="leaveType">Leave Type <span aria-hidden="true">*</span></label>
+                <select id="leaveType" name="leaveType" required>
+                  <option value="Annual">Annual Leave</option>
+                  <option value="Sick">Sick Leave</option>
+                  <option value="Casual">Casual Leave</option>
+                  <option value="Unpaid">Unpaid Leave</option>
+                </select>
+                <p class="field-error" data-error-for="leaveType"></p>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="leave-startDate">Start Date <span aria-hidden="true">*</span></label>
+                  <input id="leave-startDate" name="startDate" type="date" required />
+                  <p class="field-error" data-error-for="startDate"></p>
+                </div>
+                <div class="field">
+                  <label for="leave-endDate">End Date <span aria-hidden="true">*</span></label>
+                  <input id="leave-endDate" name="endDate" type="date" required />
+                  <p class="field-error" data-error-for="endDate"></p>
+                </div>
+              </div>
+              <div class="field">
+                <label for="leave-reason">Reason <span aria-hidden="true">*</span></label>
+                <textarea id="leave-reason" name="reason" rows="3" required placeholder="Brief reason for leave..."></textarea>
+                <p class="field-error" data-error-for="reason"></p>
+              </div>
+              <div id="leave-status" class="status" role="status" aria-live="polite"></div>
+              <button type="submit" class="btn-primary">Submit Leave Request</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 style="margin-bottom: 0.75rem">My Leave Requests</h2>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Dates</th>
+                    <th>Days</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="leave-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Attendance Management -->
+      <section class="tab-panel" data-panel="attendance" hidden>
+        <div class="split-grid">
+          <div class="card">
+            <h2>Daily Time &amp; Attendance</h2>
+            <p class="subtitle" style="margin-bottom: 1rem">Record your daily clock-in and clock-out.</p>
+            <div class="field">
+              <label for="att-mode">Work Mode</label>
+              <select id="att-mode">
+                <option value="present">On-site (Present)</option>
+                <option value="remote">Remote / WFH</option>
+                <option value="half_day">Half Day</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="att-notes">Shift Notes (Optional)</label>
+              <input id="att-notes" type="text" placeholder="Working on sprint deliverables..." />
+            </div>
+            <div id="att-status" class="status" role="status" aria-live="polite"></div>
+            <div class="actions">
+              <button type="button" id="check-in-btn" class="btn-primary">Clock In Today</button>
+              <button type="button" id="check-out-btn" class="btn-secondary">Clock Out Today</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 style="margin-bottom: 0.75rem">Attendance Log</h2>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Mode</th>
+                    <th>Clock In</th>
+                    <th>Clock Out</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody id="attendance-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Payroll Management -->
+      <section class="tab-panel" data-panel="payroll" hidden>
+        <div class="card">
+          <h2 style="margin-bottom: 0.35rem">My Payslips &amp; Compensation</h2>
+          <p class="subtitle" style="margin-bottom: 1rem">Read-only payroll statements issued by Finance/Admin.</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Pay Period</th>
+                  <th>Base Salary</th>
+                  <th>Allowances</th>
+                  <th>Deductions</th>
+                  <th>Net Pay</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="payroll-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Travel & Expense Management -->
+      <section class="tab-panel" data-panel="expenses" hidden>
+        <div class="split-grid">
+          <div class="card">
+            <h2 style="margin-bottom: 1rem">Submit Travel / Expense Claim</h2>
+            <form id="expense-form" novalidate>
+              <div class="field">
+                <label for="exp-title">Claim Title <span aria-hidden="true">*</span></label>
+                <input id="exp-title" name="title" type="text" required placeholder="Client site airfare" />
+                <p class="field-error" data-error-for="title"></p>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="exp-category">Category <span aria-hidden="true">*</span></label>
+                  <select id="exp-category" name="category" required>
+                    <option value="Travel">Travel</option>
+                    <option value="Lodging">Lodging</option>
+                    <option value="Meals">Meals</option>
+                    <option value="Equipment">Equipment</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <p class="field-error" data-error-for="category"></p>
+                </div>
+                <div class="field">
+                  <label for="exp-amount">Amount (USD) <span aria-hidden="true">*</span></label>
+                  <input id="exp-amount" name="amount" type="text" inputmode="decimal" required placeholder="145.50" />
+                  <p class="field-error" data-error-for="amount"></p>
+                </div>
+              </div>
+              <div class="field">
+                <label for="exp-date">Expense Date <span aria-hidden="true">*</span></label>
+                <input id="exp-date" name="expenseDate" type="date" required />
+                <p class="field-error" data-error-for="expenseDate"></p>
+              </div>
+              <div class="field">
+                <label for="exp-desc">Business Justification <span aria-hidden="true">*</span></label>
+                <textarea id="exp-desc" name="description" rows="2" required placeholder="Travel details or receipt reference"></textarea>
+                <p class="field-error" data-error-for="description"></p>
+              </div>
+              <div id="expense-status" class="status" role="status" aria-live="polite"></div>
+              <button type="submit" class="btn-primary">Submit Claim</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 style="margin-bottom: 0.75rem">My Expense Claims</h2>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="expense-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Performance Management -->
+      <section class="tab-panel" data-panel="performance" hidden>
+        <div class="split-grid">
+          <div class="card">
+            <h2 style="margin-bottom: 1rem">Add Performance Goal / OKR</h2>
+            <form id="perf-form" novalidate>
+              <div class="field">
+                <label for="perf-cycle">Review Cycle <span aria-hidden="true">*</span></label>
+                <input id="perf-cycle" name="cycle" type="text" required placeholder="2026-Q4" value="2026-Q4" />
+                <p class="field-error" data-error-for="cycle"></p>
+              </div>
+              <div class="field">
+                <label for="perf-goal">Goal Title <span aria-hidden="true">*</span></label>
+                <input id="perf-goal" name="goalTitle" type="text" required placeholder="Deliver Q4 reliability milestones" />
+                <p class="field-error" data-error-for="goalTitle"></p>
+              </div>
+              <div id="perf-status" class="status" role="status" aria-live="polite"></div>
+              <button type="submit" class="btn-primary">Create Goal</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 style="margin-bottom: 0.75rem">My Goals &amp; Appraisals</h2>
+            <div id="perf-list" class="feed-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Learning & Development (LMS) -->
+      <section class="tab-panel" data-panel="learning" hidden>
+        <div class="split-grid">
+          <div class="card">
+            <h2 style="margin-bottom: 0.75rem">Course Catalog</h2>
+            <div id="lms-catalog" class="feed-list"></div>
+          </div>
+          <div class="card">
+            <h2 style="margin-bottom: 0.75rem">My Learning Progress</h2>
+            <div id="lms-enrollments" class="feed-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Employee Engagement & Recognition -->
+      <section class="tab-panel" data-panel="engagement" hidden>
+        <div class="split-grid">
+          <div class="card">
+            <h2 style="margin-bottom: 1rem">Send Recognition (Kudos)</h2>
+            <form id="kudos-form" novalidate>
+              <div class="field">
+                <label for="kudos-recipient">Recognize Colleague (Optional)</label>
+                <select id="kudos-recipient" name="recipientId">
+                  <option value="">Entire Team</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="kudos-title">Headline <span aria-hidden="true">*</span></label>
+                <input id="kudos-title" name="title" type="text" required placeholder="Outstanding launch support!" />
+                <p class="field-error" data-error-for="title"></p>
+              </div>
+              <div class="field">
+                <label for="kudos-message">Message <span aria-hidden="true">*</span></label>
+                <textarea id="kudos-message" name="message" rows="3" required placeholder="Share appreciation for great teamwork..."></textarea>
+                <p class="field-error" data-error-for="message"></p>
+              </div>
+              <div id="kudos-status" class="status" role="status" aria-live="polite"></div>
+              <button type="submit" class="btn-primary">Post Recognition</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 style="margin-bottom: 0.75rem">Recognition &amp; Announcements Feed</h2>
+            <div id="kudos-feed" class="feed-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Employee Directory & Organization Chart -->
+      <section class="tab-panel" data-panel="directory" hidden>
+        <div class="split-grid">
+          <div class="card">
+            <div class="toolbar">
+              <h2>Company Directory</h2>
+              <input id="dir-search" type="search" style="max-width: 240px" placeholder="Search name, ID, dept..." />
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Title</th>
+                  </tr>
+                </thead>
+                <tbody id="directory-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 style="margin-bottom: 0.75rem">Organization Chart</h2>
+            <div id="org-tree"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Service Desk & Ticket Management -->
+      <section class="tab-panel" data-panel="tickets" hidden>
+        <div class="split-grid">
+          <div class="card">
+            <h2 style="margin-bottom: 1rem">Open Support Ticket</h2>
+            <form id="ticket-form" novalidate>
+              <div class="field-row">
+                <div class="field">
+                  <label for="ticket-category">Category <span aria-hidden="true">*</span></label>
+                  <select id="ticket-category" name="category" required>
+                    <option value="HR">HR</option>
+                    <option value="IT">IT</option>
+                    <option value="Payroll">Payroll</option>
+                    <option value="Facilities">Facilities</option>
+                  </select>
+                  <p class="field-error" data-error-for="category"></p>
+                </div>
+                <div class="field">
+                  <label for="ticket-priority">Priority <span aria-hidden="true">*</span></label>
+                  <select id="ticket-priority" name="priority" required>
+                    <option value="low">Low</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="high">High</option>
+                  </select>
+                  <p class="field-error" data-error-for="priority"></p>
+                </div>
+              </div>
+              <div class="field">
+                <label for="ticket-subject">Subject <span aria-hidden="true">*</span></label>
+                <input id="ticket-subject" name="subject" type="text" required placeholder="Need laptop VPN access" />
+                <p class="field-error" data-error-for="subject"></p>
+              </div>
+              <div class="field">
+                <label for="ticket-desc">Description <span aria-hidden="true">*</span></label>
+                <textarea id="ticket-desc" name="description" rows="3" required placeholder="Describe your issue or request..."></textarea>
+                <p class="field-error" data-error-for="description"></p>
+              </div>
+              <div id="ticket-status" class="status" role="status" aria-live="polite"></div>
+              <button type="submit" class="btn-primary">Submit Ticket</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 style="margin-bottom: 0.75rem">My Support Tickets</h2>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Ticket</th>
+                    <th>Subject</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="ticket-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/employee.js"></script>
+  </body>
+</html>
